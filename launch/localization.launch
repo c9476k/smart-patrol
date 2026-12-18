@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- ============ STEP 2: LOCALIZATION + NAVIGATION ============
+       Load saved map, run AMCL localization and move_base.
+       Used to click-check waypoints in RViz (no auto patrol).
+       Usage: roslaunch smart_patrol localization.launch
+       Optional args (must match the mapping/spawn pose exactly):
+         x_pos / y_pos / yaw
+  -->
+  <arg name="map_file" default="$(find smart_patrol)/maps/community_map.yaml"/>
+  <arg name="x_pos" default="1.711"/>
+  <arg name="y_pos" default="1.758"/>
+  <arg name="z_pos" default="0.1"/>
+  <arg name="yaw"   default="3.14159"/>
+
+  <param name="/use_sim_time" value="true"/>
+
+  <!-- Gazebo + spawn robot -->
+  <include file="$(find smart_patrol)/launch/spawn_robot.launch">
+    <arg name="x_pos" value="$(arg x_pos)"/>
+    <arg name="y_pos" value="$(arg y_pos)"/>
+    <arg name="z_pos" value="$(arg z_pos)"/>
+    <arg name="yaw" value="$(arg yaw)"/>
+  </include>
+
+  <!-- Navigation stack: map_server + AMCL + move_base.
+       Initial pose is forwarded so it always equals the spawn pose. -->
+  <include file="$(find smart_patrol)/launch/navigation.launch">
+    <arg name="map_file" value="$(arg map_file)"/>
+    <arg name="initial_pose_x" value="$(arg x_pos)"/>
+    <arg name="initial_pose_y" value="$(arg y_pos)"/>
+    <arg name="initial_pose_a" value="$(arg yaw)"/>
+  </include>
+
+  <!-- YOLO vision -->
+  <include file="$(find smart_patrol)/launch/vision_detection.launch"/>
+
+  <!-- RViz -->
+  <node name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find smart_patrol)/config/patrol.rviz" output="screen"/>
+</launch>

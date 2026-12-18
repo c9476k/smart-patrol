@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Parameters -->
+  <arg name="world_name" default="$(find smart_patrol)/worlds/community.world"/>
+  <arg name="x_pos" default="1.711"/>
+  <arg name="y_pos" default="1.758"/>
+  <arg name="z_pos" default="0.1"/>
+  <arg name="yaw" default="3.14159"/>  <!-- facing left (-X) -->
+
+  <!-- Start Gazebo -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world_name)"/>
+    <arg name="paused" value="false"/>
+    <arg name="use_sim_time" value="true"/>
+    <arg name="gui" value="true"/>
+    <arg name="headless" value="false"/>
+    <arg name="debug" value="false"/>
+  </include>
+
+  <!-- Load robot URDF model -->
+  <param name="robot_description"
+         command="$(find xacro)/xacro --inorder '$(find smart_patrol)/urdf/patrol_robot.urdf.xacro'"/>
+
+  <!-- Publish robot state -->
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
+
+  <!-- Spawn robot in Gazebo -->
+  <node name="spawn_robot" pkg="gazebo_ros" type="spawn_model"
+        args="-urdf -param robot_description -model patrol_robot
+              -x $(arg x_pos) -y $(arg y_pos) -z $(arg z_pos) -Y $(arg yaw)"
+        output="screen"/>
+
+</launch>

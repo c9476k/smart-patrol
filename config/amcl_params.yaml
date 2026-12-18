@@ -1,0 +1,37 @@
+# amcl_params.yaml
+odom_model_type: diff
+odom_alpha1: 0.02
+odom_alpha2: 0.10
+odom_alpha3: 0.02
+odom_alpha4: 0.10
+odom_alpha5: 0.02
+
+laser_max_beams: 300
+laser_z_hit: 0.92
+laser_z_short: 0.03
+laser_z_max: 0.03
+laser_z_rand: 0.01
+laser_sigma_hit: 0.05
+laser_lambda_short: 0.1
+laser_model_type: likelihood_field
+laser_likelihood_max_dist: 1.6
+
+update_min_d: 0.10
+update_min_a: 0.20
+resample_interval: 2
+
+min_particles: 1500
+max_particles: 5000
+kld_err: 0.003
+kld_z: 0.99
+
+recovery_alpha_slow: 0.0
+recovery_alpha_fast: 0.0
+
+# NOTE: initial_pose_x/y/a are NOT set here.
+# They are passed by navigation.launch from the SAME launch args used
+# to spawn the robot, so the pose always matches Gazebo (anti-offset).
+initial_cov_xx: 0.1
+initial_cov_yy: 0.1
+initial_cov_aa: 0.15
+

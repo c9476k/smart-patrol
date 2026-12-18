@@ -1,0 +1,36 @@
+# move_base parameters - optimized
+shutdown_costmaps: false
+
+controller_frequency: 15.0      # control frequency (increased from 10Hz to 15Hz)
+controller_patience: 5.0
+
+planner_frequency: 3.0          # planner frequency (increased from 2Hz to 3Hz)
+planner_patience: 5.0
+
+oscillation_timeout: 10.0
+oscillation_distance: 0.2
+
+# Recovery behaviors
+recovery_behavior_enabled: true
+clearing_rotation_allowed: true
+
+recovery_behaviors:
+  - name: conservative_reset
+    type: clear_costmap_recovery/ClearCostmapRecovery
+  - name: rotate_recovery
+    type: rotate_recovery/RotateRecovery
+  - name: aggressive_reset
+    type: clear_costmap_recovery/ClearCostmapRecovery
+
+conservative_reset:
+  reset_distance: 2.0
+
+aggressive_reset:
+  reset_distance: 0.0
+
+# Global planner
+base_global_planner: "navfn/NavfnROS"
+# base_global_planner: "global_planner/GlobalPlanner"
+
+# Local planner
+base_local_planner: "base_local_planner/TrajectoryPlannerROS"

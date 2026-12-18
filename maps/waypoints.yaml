@@ -1,0 +1,18 @@
+# Patrol waypoints in MAP frame (map coordinates = Gazebo world coordinates).
+# Regenerate with: rosrun smart_patrol waypoint_collector.py
+#   -> click "2D Nav Goal" in RViz for each waypoint.
+# Fields: name, x [m], y [m], yaw [rad], stay [s]
+waypoints:
+  - {name: wp1,  x: 0.488,  y: 1.708,  yaw: 3.128,  stay: 2.0}
+  - {name: wp2,  x: -0.604, y: 1.761,  yaw: -1.905, stay: 3.0}
+  - {name: wp3,  x: -1.566, y: 1.715,  yaw: -1.583, stay: 0.0}
+  - {name: wp4,  x: -1.705, y: 0.607,  yaw: -0.005, stay: 3.0}
+  - {name: wp5,  x: -0.984, y: 0.633,  yaw: -1.491, stay: 0.0}
+  - {name: wp6,  x: -0.036, y: 0.626,  yaw: -1.547, stay: 0.0}
+  - {name: wp7,  x: -0.121, y: -0.033, yaw: -1.575, stay: 0.0}
+  - {name: wp8,  x: -0.143, y: -1.572, yaw: 0.034,  stay: 0.0}
+  - {name: wp9,  x: 0.857,  y: -1.624, yaw: 1.406,  stay: 2.0}
+  - {name: wp10, x: 0.852,  y: -1.094, yaw: 0.001,  stay: 2.0}
+  - {name: wp11, x: 0.771,  y: -0.481, yaw: 0.188,  stay: 2.0}
+  - {name: wp12, x: 0.948,  y: 1.719,  yaw: 0.019,  stay: 0.0}
+  - {name: wp13, x: 1.748,  y: 1.699,  yaw: 0.046,  stay: 0.0}

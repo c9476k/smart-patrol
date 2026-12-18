@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- ============ STEP 3: FULL AUTO PATROL ============
+       Gazebo + navigation (AMCL + move_base) + YOLO vision +
+       auto patrol (waypoints.yaml). One launch for the whole mission.
+       Usage: roslaunch smart_patrol full_patrol.launch
+       Optional args (single pose source, keep consistent everywhere):
+         x_pos / y_pos / yaw : Gazebo spawn pose AND AMCL initial pose
+  -->
+  <arg name="world_name" default="$(find smart_patrol)/worlds/community.world"/>
+  <arg name="use_rviz" default="true"/>
+  <arg name="use_patrol" default="true"/>
+  <arg name="use_rqt_img" default="false"/>
+
+  <arg name="x_pos" default="1.711"/>
+  <arg name="y_pos" default="1.758"/>
+  <arg name="z_pos" default="0.1"/>
+  <arg name="yaw" default="3.14159"/>
+
+  <!-- Set simulation time -->
+  <param name="/use_sim_time" value="true"/>
+
+  <!-- Start Gazebo + spawn robot -->
+  <include file="$(find smart_patrol)/launch/spawn_robot.launch">
+    <arg name="world_name" value="$(arg world_name)"/>
+    <arg name="x_pos" value="$(arg x_pos)"/>
+    <arg name="y_pos" value="$(arg y_pos)"/>
+    <arg name="z_pos" value="$(arg z_pos)"/>
+    <arg name="yaw" value="$(arg yaw)"/>
+  </include>
+
+  <!-- Navigation stack: map_server + AMCL + move_base.
+       Initial pose passed through so it always matches spawn pose. -->
+  <include file="$(find smart_patrol)/launch/navigation.launch">
+    <arg name="initial_pose_x" value="$(arg x_pos)"/>
+    <arg name="initial_pose_y" value="$(arg y_pos)"/>
+    <arg name="initial_pose_a" value="$(arg yaw)"/>
+  </include>
+
+  <!-- YOLO vision detection -->
+  <include file="$(find smart_patrol)/launch/vision_detection.launch"/>
+
+  <!-- Auto patrol: reads maps/waypoints.yaml, visits each waypoint, loops -->
+  <group if="$(arg use_patrol)">
+    <node name="auto_patrol" pkg="smart_patrol" type="auto_patrol.py"
+          output="screen">
+      <param name="waypoints_file"
+             value="$(find smart_patrol)/maps/waypoints.yaml"/>
+      <param name="loop" value="true"/>
+      <param name="retries" value="2"/>
+    </node>
+  </group>
+
+  <!-- Start RViz (optional) -->
+  <group if="$(arg use_rviz)">
+    <node name="rviz" pkg="rviz" type="rviz"
+          args="-d $(find smart_patrol)/config/patrol.rviz" output="screen"/>
+  </group>
+
+  <!-- rqt_image_view vision window -->
+  <group if="$(arg use_rqt_img)">
+    <node name="rqt_image_view" pkg="rqt_image_view" type="rqt_image_view"
+          output="screen"/>
+  </group>
+</launch>

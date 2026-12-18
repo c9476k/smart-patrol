@@ -1,0 +1,36 @@
+# Base local planner parameters (Trajectory Rollout Planner)
+# Optimized for small field and low-speed patrol, fix in-place spinning
+TrajectoryPlannerROS:
+  # Robot configuration
+  max_vel_x: 0.35           # max linear velocity 0.35 m/s
+  min_vel_x: 0.05
+  max_vel_theta: 0.5        # max angular velocity
+  min_vel_theta: -0.5
+  min_in_place_vel_theta: 0.0   # =========核心修改：关闭强制最小原地旋转速度=========
+  acc_lim_theta: 2.0        # angular acceleration limit
+  acc_lim_x: 1.5            # linear acceleration limit
+  acc_lim_y: 1.0
+  # Goal tolerance - tight enough to land on waypoint precisely
+  xy_goal_tolerance: 0.10   # position tolerance 10cm (was 15cm)
+  yaw_goal_tolerance: 0.20  # yaw tolerance ~11 degrees (was 14deg)
+  latch_xy_goal_tolerance: true
+  # Forward simulation
+  sim_time: 1.5
+  sim_granularity: 0.025
+  vx_samples: 12
+  vtheta_samples: 24
+  controller_frequency: 15.0
+  # Scoring parameters - follow path closely
+  path_distance_bias: 32.0
+  goal_distance_bias: 24.0
+  occdist_scale: 0.02
+  forward_point_distance: 0.325
+  stop_time_buffer: 0.2
+  scaling_speed: 0.25
+  max_scaling_factor: 0.2
+  # Oscillation prevention
+  oscillation_reset_dist: 0.05
+  escape_reset_dist: 0.1
+  escape_reset_theta: 0.2
+  holonomic_robot: false
+

@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Vision detection launch file
+       仅使用YOLO训练模型进行目标检测，移除传统颜色检测分支 -->
+  <node name="yolo_detector" pkg="smart_patrol"
+        type="yolo_unified_detector.py" output="screen">
+    <param name="model_path"
+           value="$(find smart_patrol)/yolo/weights/best.pt"/>
+    <param name="conf_threshold" value="0.35"/>
+    <param name="iou_threshold" value="0.45"/>
+    <param name="img_size" value="640"/>
+    <param name="device" value="cpu"/>
+    <!-- Path to a local clone of ultralytics/yolov5 (torch.hub local source) -->
+    <param name="yolov5_path" value="$(env HOME)/yolov5"/>
+    <!-- 图像队列、超时丢帧参数，和优化版python代码匹配 -->
+    <param name="queue_max_size" value="1"/>
+    <param name="frame_timeout" value="0.1"/>
+  </node>
+</launch>
+

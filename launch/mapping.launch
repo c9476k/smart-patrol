@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- ============ STEP 1: SLAM MAPPING ============
+       Build the map. Map frame is anchored to the WORLD frame by
+       publish_initial_pose, so map coordinates = Gazebo world
+       coordinates -> no offset between RViz and Gazebo.
+       Usage: roslaunch smart_patrol mapping.launch
+       Then in ANOTHER terminal: rosrun smart_patrol keyboard_teleop.py
+       Drive around with WASD, then save the map (see docs).
+  -->
+  <!-- Single pose source: spawn pose. Also passed to gmapping via
+       publish_initial_pose so the map frame equals the world frame. -->
+  <arg name="x_pos" default="1.711"/>
+  <arg name="y_pos" default="1.758"/>
+  <arg name="z_pos" default="0.1"/>
+  <arg name="yaw"   default="3.14159"/>
+
+  <param name="/use_sim_time" value="true"/>
+
+  <!-- Gazebo + spawn robot -->
+  <include file="$(find smart_patrol)/launch/spawn_robot.launch">
+    <arg name="x_pos" value="$(arg x_pos)"/>
+    <arg name="y_pos" value="$(arg y_pos)"/>
+    <arg name="z_pos" value="$(arg z_pos)"/>
+    <arg name="yaw" value="$(arg yaw)"/>
+  </include>
+
+  <!-- Anchor map frame to world frame: publish spawn pose to /initialpose -->
+  <node name="publish_initial_pose" pkg="smart_patrol"
+        type="publish_initial_pose.py" output="screen">
+    <param name="x" value="$(arg x_pos)"/>
+    <param name="y" value="$(arg y_pos)"/>
+    <param name="yaw" value="$(arg yaw)"/>
+    <param name="delay" value="5.0"/>
+  </node>
+
+  <!-- Gmapping SLAM (tuned for the 4.2m x 4.2m field) -->
+  <node pkg="gmapping" type="slam_gmapping" name="gmapping" output="screen">
+    <remap from="scan" to="/scan"/>
+    <param name="base_frame" value="base_link"/>
+    <param name="odom_frame" value="odom"/>
+    <param name="map_update_interval" value="1.0"/>
+    <param name="maxUrange" value="5.0"/>
+    <param name="sigma" value="0.05"/>
+    <param name="kernelSize" value="1"/>
+    <param name="lstep" value="0.05"/>
+    <param name="astep" value="0.05"/>
+    <param name="iterations" value="5"/>
+    <param name="lsigma" value="0.075"/>
+    <param name="ogain" value="3.0"/>
+    <param name="lskip" value="0"/>
+    <param name="minimumScore" value="50"/>
+    <param name="srr" value="0.1"/>
+    <param name="srt" value="0.2"/>
+    <param name="str" value="0.1"/>
+    <param name="stt" value="0.2"/>
+    <param name="linearUpdate" value="0.3"/>
+    <param name="angularUpdate" value="0.3"/>
+    <param name="temporalUpdate" value="-1.0"/>
+    <param name="resampleThreshold" value="0.5"/>
+    <param name="particles" value="80"/>
+    <param name="xmin" value="-6.0"/>
+    <param name="ymin" value="-6.0"/>
+    <param name="xmax" value="6.0"/>
+    <param name="ymax" value="6.0"/>
+    <param name="delta" value="0.05"/>
+    <param name="llsamplerange" value="0.01"/>
+    <param name="llsamplestep" value="0.01"/>
+    <param name="lasamplerange" value="0.005"/>
+    <param name="lasamplestep" value="0.005"/>
+  </node>
+
+  <!-- RViz (map view; drive with keyboard in a separate terminal) -->
+  <node name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find smart_patrol)/config/patrol.rviz" output="screen"/>
+</launch>
